@@ -46,3 +46,8 @@ def comment(news, author):
         author=author,
         text="Текст комментария",
     )
+
+
+@pytest.fixture
+def comment_form_data():
+    return {"text": "Текст комментария"}
