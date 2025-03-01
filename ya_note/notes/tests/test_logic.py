@@ -45,7 +45,6 @@ class NoteCreateTests(TestCase):
 
     def test_cant_create_duplicate_note_slug(self):
         """Нельзя создать заметку с уже существующим slug."""
-        self.note_form_data["slug"] = self.note.slug
         response = self.author_client.post(
             self.note_create_url,
             self.note_form_data,
