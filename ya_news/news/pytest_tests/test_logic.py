@@ -1,4 +1,3 @@
-from django.urls import reverse
 import pytest
 from pytest_django.asserts import assertFormError
 
@@ -7,9 +6,13 @@ from news.forms import BAD_WORDS, WARNING
 
 
 @pytest.mark.django_db
-def test_anonymous_user_cant_create_comment(client, news, comment_form_data):
-    url = reverse("news:detail", kwargs={"pk": news.id})
-    client.post(url, data=comment_form_data)
+def test_anonymous_user_cant_create_comment(
+    client,
+    news_detail_url,
+    comment_form_data,
+):
+
+    client.post(news_detail_url, data=comment_form_data)
     assert Comment.objects.count() == 0
 
 
