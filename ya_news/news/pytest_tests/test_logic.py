@@ -5,9 +5,9 @@ from news.forms import BAD_WORDS, WARNING
 
 
 @pytest.mark.django_db
-def test_anonymous_user_cant_create_comment(client, news, comment_form_data):
+def test_anonymous_user_cant_create_comment(client, news, comment_text_data):
     url = reverse("news:detail", kwargs={"pk": news.id})
-    client.post(url, data=comment_form_data)
+    client.post(url, data=comment_text_data)
     assert Comment.objects.count() == 0
 
 
@@ -16,14 +16,14 @@ def test_user_can_create_comment(
     author_client,
     author,
     news,
-    comment_form_data,
+    comment_text_data,
 ):
     url = reverse("news:detail", kwargs={"pk": news.id})
-    response = author_client.post(url, data=comment_form_data)
+    response = author_client.post(url, data=comment_text_data)
     assert response.url == f"{url}#comments"
     assert Comment.objects.count() == 1
     comment = Comment.objects.get()
-    assert comment.text == comment_form_data["text"]
+    assert comment.text == comment_text_data["text"]
     assert comment.news == news
     assert comment.author == author
 

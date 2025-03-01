@@ -63,9 +63,9 @@ def test_news_ordering_on_homepage(author, author_client, news):
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "name, kwargs",
-    [("news:detail", pytest.lazy_fixture("slug_for_kwargs"))],
+    [("news:detail", pytest.lazy_fixture("news_id_data"))],
 )
-def test_form_anonymus_user(name, kwargs, client, comment_form_data):
+def test_form_anonymus_user(name, kwargs, client):
     url = reverse(name, kwargs=kwargs)
     response = client.get(url)
     assert "form" not in response.context
