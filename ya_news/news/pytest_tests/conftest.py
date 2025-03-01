@@ -1,5 +1,9 @@
+from datetime import timedelta
+
+from django.conf import settings
 from django.test.client import Client
 from django.urls import reverse
+from django.utils import timezone
 import pytest
 
 from news.models import Comment, News
@@ -99,3 +103,26 @@ def update_comment_url(comment_id_data):
 @pytest.fixture
 def delete_comment_url(comment_id_data):
     return reverse("news:delete", kwargs=comment_id_data)
+
+
+@pytest.fixture
+def create_multiple_news():
+    num_news = settings.NEWS_COUNT_ON_HOME_PAGE + 1
+    for i in range(num_news):
+        News.objects.create(
+            title=f"Новость {i}",
+            text=f"Текст новости {i}",
+            date=timezone.now() - timedelta(days=i),
+        )
+
+
+@pytest.fixture
+def create_multiple_comment(news, author):
+    num_comments = settings.NEWS_COUNT_ON_HOME_PAGE + 1
+    for i in range(num_comments):
+        Comment.objects.create(
+            news=news,
+            text=f"Коммент {i}",
+            created=timezone.now() - timedelta(days=i),
+            author=author,
+        )
