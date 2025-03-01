@@ -6,6 +6,10 @@ from news.forms import CommentForm
 
 @pytest.mark.django_db
 def test_news_limit_on_homepage(client, home_url, create_multiple_news):
+    """
+    Проверяет, что на главной странице отображается
+    не более NEWS_COUNT_ON_HOME_PAGE новостей.
+    """
     response = client.get(home_url)
     assert "object_list" in response.context
     news_list = response.context["object_list"]
@@ -14,6 +18,10 @@ def test_news_limit_on_homepage(client, home_url, create_multiple_news):
 
 @pytest.mark.django_db
 def test_news_ordering_on_homepage(client, home_url, create_multiple_news):
+    """
+    Проверяет, что новости на главной странице отсортированы
+    по дате публикации в порядке убывания (от новых к старым).
+    """
     response = client.get(home_url)
     assert "object_list" in response.context
     news_list = list(response.context["object_list"])
@@ -28,7 +36,10 @@ def test_news_ordering_on_homepage(client, home_url, create_multiple_news):
 def test_comment_ordering_on_homepage(
     author_client, news_detail_url, create_multiple_comment
 ):
-
+    """
+    Проверяет, что комментарии к новости отсортированы
+    по дате создания в порядке возрастания (от старых к новым).
+    """
     response = author_client.get(news_detail_url)
     news = response.context["news"]
     comment_list = list(news.comment_set.all())
@@ -41,11 +52,19 @@ def test_comment_ordering_on_homepage(
 
 @pytest.mark.django_db
 def test_form_anonymus_user(client, news_detail_url):
+    """
+    Проверяет, что анонимный пользователь не получает
+    форму для добавления комментария на странице новости.
+    """
     response = client.get(news_detail_url)
     assert "form" not in response.context
 
 
 def test_logged_client_has_form(author_client, news_detail_url):
+    """
+    Проверяет, что авторизованный пользователь получает
+    форму для добавления комментария на странице новости.
+    """
     response = author_client.get(news_detail_url)
     form_in_context = response.context.get("form")
     assert isinstance(form_in_context, CommentForm)
