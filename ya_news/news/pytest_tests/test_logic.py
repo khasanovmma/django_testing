@@ -75,15 +75,15 @@ def test_user_cant_delete_comment_of_another_user(
 def test_author_can_edit_comment(
     author_client,
     update_comment_url,
-    update_text_data,
+    comment_form_data,
     comment,
     news,
     author,
 ):
     """Проверяет, что автор комментария может его отредактировать."""
-    author_client.post(update_comment_url, data=update_text_data)
+    author_client.post(update_comment_url, data=comment_form_data)
     comment.refresh_from_db()
-    assert comment.text == update_text_data["text"]
+    assert comment.text == comment_form_data["text"]
     assert comment.news == news
     assert comment.author == author
 
@@ -92,16 +92,15 @@ def test_author_can_edit_comment(
 def test_user_cant_edit_comment_of_another_user(
     not_author_client,
     update_comment_url,
-    update_text_data,
-    comment_id_data,
-    create_comment_data,
+    comment_form_data,
+    comment,
 ):
     """
     Проверяет, что пользователь не может редактировать комментарий,
     который ему не принадлежит.
     """
-    not_author_client.post(update_comment_url, data=update_text_data)
-    comment = Comment.objects.get(**comment_id_data)
-    assert comment.text == create_comment_data["text"]
-    assert comment.news == create_comment_data["news"]
-    assert comment.author == create_comment_data["author"]
+    not_author_client.post(update_comment_url, data=comment_form_data)
+    comment_after = Comment.objects.get(id=comment.id)
+    assert comment_after.text == comment.text
+    assert comment_after.news == comment.news
+    assert comment_after.author == comment.author

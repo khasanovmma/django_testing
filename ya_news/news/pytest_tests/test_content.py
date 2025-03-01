@@ -66,5 +66,6 @@ def test_logged_client_has_form(author_client, news_detail_url):
     форму для добавления комментария на странице новости.
     """
     response = author_client.get(news_detail_url)
+    assert "form" in response.context
     form_in_context = response.context.get("form")
     assert isinstance(form_in_context, CommentForm)

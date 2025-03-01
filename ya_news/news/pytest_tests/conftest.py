@@ -39,35 +39,17 @@ def news():
 
 
 @pytest.fixture
-def news_id_data(news):
-    return {"pk": news.id}
-
-
-@pytest.fixture
-def create_comment_data(news, author):
-    return {"news": news, "author": author, "text": "Текст комментария"}
-
-
-@pytest.fixture
-def update_text_data():
-    return {"text": "текст для обновления комментарии"}
-
-
-@pytest.fixture
 def comment_form_data():
     return {"text": "Текст коомментария из формы"}
 
 
 @pytest.fixture
-def comment(create_comment_data):
+def comment(author, news):
     return Comment.objects.create(
-        **create_comment_data,
+        author=author,
+        news=news,
+        text="Текст комментария",
     )
-
-
-@pytest.fixture
-def comment_id_data(comment):
-    return {"pk": comment.id}
 
 
 @pytest.fixture
@@ -91,18 +73,18 @@ def signup_url():
 
 
 @pytest.fixture
-def news_detail_url(news_id_data):
-    return reverse("news:detail", kwargs=news_id_data)
+def news_detail_url(news):
+    return reverse("news:detail", kwargs={"pk": news.id})
 
 
 @pytest.fixture
-def update_comment_url(comment_id_data):
-    return reverse("news:edit", kwargs=comment_id_data)
+def update_comment_url(comment):
+    return reverse("news:edit", kwargs={"pk": comment.id})
 
 
 @pytest.fixture
-def delete_comment_url(comment_id_data):
-    return reverse("news:delete", kwargs=comment_id_data)
+def delete_comment_url(comment):
+    return reverse("news:delete", kwargs={"pk": comment.id})
 
 
 @pytest.fixture
@@ -118,7 +100,7 @@ def create_multiple_news():
 
 @pytest.fixture
 def create_multiple_comment(news, author):
-    num_comments = settings.NEWS_COUNT_ON_HOME_PAGE + 1
+    num_comments = 3
     for i in range(num_comments):
         Comment.objects.create(
             news=news,
