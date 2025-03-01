@@ -1,5 +1,6 @@
-import pytest
 from django.urls import reverse
+import pytest
+
 from news.models import Comment
 from news.forms import BAD_WORDS, WARNING
 
