@@ -18,14 +18,18 @@ class ContentTests(TestCase):
         cls.not_author = User.objects.create(username="Не автор")
         cls.not_author_client = Client()
         cls.not_author_client.force_login(cls.not_author)
-        cls.note_data_slug = {"slug": "test-slug"}
         cls.note = Note.objects.create(
             title="Заголовок",
             text="Текст заметки",
             author=cls.author,
-            **cls.note_data_slug
+            slug="test-slug",
         )
-        cls.note_update_url = reverse("notes:edit", kwargs=cls.note_data_slug)
+        cls.note_update_url = reverse(
+            "notes:edit",
+            kwargs={
+                "slug": cls.note.slug,
+            },
+        )
         cls.note_list_url = reverse("notes:list")
         cls.note_create_url = reverse("notes:add")
 

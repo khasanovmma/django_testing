@@ -18,24 +18,24 @@ class RoutesTests(TestCase):
         cls.not_author = User.objects.create(username="Не автор")
         cls.not_author_client = Client()
         cls.not_author_client.force_login(cls.not_author)
-        cls.note_data_slug = {"slug": "test-slug"}
         cls.note = Note.objects.create(
             title="Заголовок",
             text="Текст заметки",
             author=cls.author,
-            **cls.note_data_slug,
+            slug="test-slug",
         )
+
         cls.note_detail_url = reverse(
             "notes:detail",
-            kwargs=cls.note_data_slug,
+            kwargs={"slug": cls.note.slug},
         )
         cls.note_update_url = reverse(
             "notes:edit",
-            kwargs=cls.note_data_slug,
+            kwargs={"slug": cls.note.slug},
         )
         cls.note_delete_url = reverse(
             "notes:delete",
-            kwargs=cls.note_data_slug,
+            kwargs={"slug": cls.note.slug},
         )
         cls.note_list_url = reverse("notes:list")
         cls.home_url = reverse("notes:home")
