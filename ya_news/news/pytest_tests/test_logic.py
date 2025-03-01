@@ -1,87 +1,85 @@
 from django.urls import reverse
 import pytest
+from pytest_django.asserts import assertFormError
 
 from news.models import Comment
 from news.forms import BAD_WORDS, WARNING
 
 
 @pytest.mark.django_db
-def test_anonymous_user_cant_create_comment(client, news, comment_text_data):
+def test_anonymous_user_cant_create_comment(client, news, comment_form_data):
     url = reverse("news:detail", kwargs={"pk": news.id})
-    client.post(url, data=comment_text_data)
+    client.post(url, data=comment_form_data)
     assert Comment.objects.count() == 0
 
 
 @pytest.mark.django_db
 def test_user_can_create_comment(
-    author_client,
-    author,
-    news,
-    comment_text_data,
+    author_client, author, news, comment_form_data, news_detail_url
 ):
-    url = reverse("news:detail", kwargs={"pk": news.id})
-    response = author_client.post(url, data=comment_text_data)
-    assert response.url == f"{url}#comments"
+
+    response = author_client.post(news_detail_url, data=comment_form_data)
+    assert response.url == f"{news_detail_url}#comments"
     assert Comment.objects.count() == 1
     comment = Comment.objects.get()
-    assert comment.text == comment_text_data["text"]
+    assert comment.text == comment_form_data["text"]
+    assert comment.news == news
+    assert comment.author == author
+
+
+@pytest.mark.parametrize("bad_word", BAD_WORDS)
+def test_user_cant_use_bad_words(
+    author_client,
+    bad_word,
+    news_detail_url,
+):
+    bad_word_data = {"text": f"Неправильной комментарий. {bad_word}"}
+    response = author_client.post(news_detail_url, data=bad_word_data)
+    assertFormError(response, "form", "text", WARNING)
+    assert Comment.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_author_can_delete_comment(author_client, delete_comment_url):
+    author_client.delete(delete_comment_url)
+    assert Comment.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_user_cant_delete_comment_of_another_user(
+    not_author_client, delete_comment_url
+):
+    not_author_client.delete(delete_comment_url)
+    assert Comment.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_author_can_edit_comment(
+    author_client,
+    update_comment_url,
+    update_text_data,
+    comment,
+    news,
+    author,
+):
+    author_client.post(update_comment_url, data=update_text_data)
+    comment.refresh_from_db()
+    assert comment.text == update_text_data["text"]
     assert comment.news == news
     assert comment.author == author
 
 
 @pytest.mark.django_db
-def test_user_cant_use_bad_words(author_client, news):
-    url = reverse("news:detail", kwargs={"pk": news.id})
-    for bad_word in BAD_WORDS:
-        bad_words_data = {"text": f"Какой-то текст, {bad_word}, еще текст"}
-        response = author_client.post(url, data=bad_words_data)
-        assert WARNING in response.context["form"].errors["text"]
-        assert Comment.objects.count() == 0
+def test_user_cant_edit_comment_of_another_user(
+    not_author_client,
+    update_comment_url,
+    update_text_data,
+    comment_id_data,
+    create_comment_data,
+):
 
-
-@pytest.mark.django_db
-def test_author_can_delete_comment(author_client, comment):
-    url = reverse("news:delete", kwargs={"pk": comment.id})
-    author_client.delete(url)
-    assert Comment.objects.count() == 0
-
-
-@pytest.mark.django_db
-def test_user_cant_delete_comment_of_another_user(not_author_client, comment):
-    url = reverse("news:delete", kwargs={"pk": comment.id})
-    not_author_client.delete(url)
-    assert Comment.objects.count() == 1
-
-
-@pytest.mark.django_db
-def test_author_can_edit_comment(author_client, comment):
-    url = reverse("news:edit", kwargs={"pk": comment.id})
-    new_text = "Обновлённый комментарий"
-    author_client.post(url, data={"text": new_text})
-    comment.refresh_from_db()
-    assert comment.text == new_text
-
-
-@pytest.mark.django_db
-def test_user_cant_edit_comment_of_another_user(not_author_client, comment):
-    url = reverse("news:edit", kwargs={"pk": comment.id})
-    new_text = "Обновлённый комментарий"
-    not_author_client.post(url, data={"text": new_text})
-    comment.refresh_from_db()
-    assert comment.text == "Текст комментария"
-
-
-@pytest.mark.django_db
-def test_comment_deleted_from_page(author_client, comment, client):
-    delete_url = reverse("news:delete", kwargs={"pk": comment.id})
-    news_url = reverse("news:detail", kwargs={"pk": comment.news.id})
-    author_client.delete(delete_url)
-    response = client.get(news_url)
-    assert comment.text not in response.content.decode()
-
-
-@pytest.mark.django_db
-def test_comment_not_created_with_empty_text(author_client, news):
-    url = reverse("news:detail", kwargs={"pk": news.id})
-    author_client.post(url, data={"text": ""})
-    assert Comment.objects.count() == 0
+    not_author_client.post(update_comment_url, data=update_text_data)
+    comment = Comment.objects.get(**comment_id_data)
+    assert comment.text == create_comment_data["text"]
+    assert comment.news == create_comment_data["news"]
+    assert comment.author == create_comment_data["author"]

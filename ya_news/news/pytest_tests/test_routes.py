@@ -12,7 +12,7 @@ import pytest
         pytest.lazy_fixture("login_url"),
         pytest.lazy_fixture("logout_url"),
         pytest.lazy_fixture("signup_url"),
-        pytest.lazy_fixture("detail_url"),
+        pytest.lazy_fixture("news_detail_url"),
     ),
 )
 def test_pages_availability_for_anonymous_user(client, url):

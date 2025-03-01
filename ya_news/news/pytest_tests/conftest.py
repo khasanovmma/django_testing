@@ -40,16 +40,24 @@ def news_id_data(news):
 
 
 @pytest.fixture
-def comment_text_data():
-    return {"text": "Текст комментария"}
+def create_comment_data(news, author):
+    return {"news": news, "author": author, "text": "Текст комментария"}
 
 
 @pytest.fixture
-def comment(news, author, comment_text_data):
+def update_text_data():
+    return {"text": "текст для обновления комментарии"}
+
+
+@pytest.fixture
+def comment_form_data():
+    return {"text": "Текст коомментария из формы"}
+
+
+@pytest.fixture
+def comment(create_comment_data):
     return Comment.objects.create(
-        news=news,
-        author=author,
-        **comment_text_data,
+        **create_comment_data,
     )
 
 
@@ -79,7 +87,7 @@ def signup_url():
 
 
 @pytest.fixture
-def detail_url(news_id_data):
+def news_detail_url(news_id_data):
     return reverse("news:detail", kwargs=news_id_data)
 
 
