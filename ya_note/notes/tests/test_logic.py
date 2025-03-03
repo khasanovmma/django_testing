@@ -55,6 +55,7 @@ class NoteCreateTests(TestCase):
             "slug",
             f"{self.note.slug}{WARNING}",
         )
+        self.assertEqual(Note.objects.count(), 1)
 
     def test_generate_auto_not_slug(self):
         """
@@ -80,14 +81,11 @@ class NoteUpdateDeleteTests(TestCase):
         cls.not_author = User.objects.create(username="Не автор")
         cls.not_author_client = Client()
         cls.not_author_client.force_login(cls.not_author)
-        cls.note_form_data = {
-            "title": "Новая заметка",
-            "text": "Текст новой заметки",
-            "slug": "new-note-slug",
-        }
         cls.note = Note.objects.create(
             author=cls.author,
-            **cls.note_form_data,
+            title="Новая заметка",
+            text="Текст новой заметки",
+            slug="new-note-slug",
         )
         cls.note_update_url = reverse(
             "notes:edit",
@@ -113,15 +111,14 @@ class NoteUpdateDeleteTests(TestCase):
 
     def test_other_author_cant_update_other_note(self):
         """Другой пользователь не может изменить чужую заметку."""
-        note_before = Note.objects.get(id=self.note.id)
         self.not_author_client.post(
             self.note_update_url,
             self.update_note_data,
         )
         note_after = Note.objects.get(id=self.note.id)
-        self.assertEqual(note_after.title, note_before.title)
-        self.assertEqual(note_after.text, note_before.text)
-        self.assertEqual(note_after.slug, note_before.slug)
+        self.assertEqual(note_after.title, self.note.title)
+        self.assertEqual(note_after.text, self.note.text)
+        self.assertEqual(note_after.slug, self.note.slug)
 
     def test_author_can_delete_note(self):
         """Автор может удалить свою заметку."""
