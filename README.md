@@ -1,52 +1,34 @@
-# Django testing  
-## Если вы успели выполнить все домашние задания — ваш финальный проект готов.
-Перенесите тесты из ваших проектов в данный репозиторий (**django_testing**), который появился в вашем аккаунте.  
-В итоге должна получиться следующая структура репозитория:
-```
-Dev
- └── django_testing
-     ├── ya_news
-     │   ├── news
-     │   │   ├── fixtures/
-     │   │   ├── migrations/
-     │   │   ├── pytest_tests/   <- Директория с вашими тестами pytest для проекта ya_news
-     │   │   ├── __init__.py
-     │   │   ├── admin.py
-     │   │   ├── apps.py
-     │   │   ├── forms.py
-     │   │   ├── models.py
-     │   │   ├── urls.py
-     │   │   └── views.py
-     │   ├── templates/
-     │   ├── yanews/
-     │   ├── manage.py
-     │   └── pytest.ini
-     ├── ya_note
-     │   ├── notes
-     │   │   ├── migrations/
-     │   │   ├── tests/          <- Директория с вашими тестами unittest для проекта ya_note
-     │   │   ├── __init__.py
-     │   │   ├── admin.py
-     │   │   ├── apps.py
-     │   │   ├── forms.py
-     │   │   ├── models.py
-     │   │   ├── urls.py
-     │   │   └── views.py
-     │   ├── templates/
-     │   ├── yanote/
-     │   ├── manage.py
-     │   └── pytest.ini
-     ├── .gitignore
-     ├── README.md
-     ├── requirements.txt
-     └── structure_test.py
+# 🧪 Django testing — тесты двух Django-проектов
+
+Покрытие тестами двух проектов: **YaNews** на pytest и **YaNote** на unittest. Всего 29 тестов: маршруты, содержимое страниц, бизнес-логика и права доступа.
+
+| Проект | Инструменты | Тестов | Что проверяется |
+|---|---|---|---|
+| YaNews — новости и комментарии | pytest, pytest-django | 15 | доступность страниц и редиректы; лимит и сортировка новостей и комментариев; форма комментария для анонима и пользователя; редактирование и удаление комментария только автором; фильтр запрещённых слов |
+| YaNote — заметки | unittest (Django `TestCase`) | 14 | доступ к заметке только автору; редиректы анонима; создание, редактирование и удаление; уникальность slug и его автогенерация |
+
+## Стек
+
+Python · Django 3.2 · pytest · pytest-django · unittest · flake8
+
+## Запуск
+
+```bash
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+bash run_tests.sh   # flake8 и тесты обоих проектов
 ```
 
-## После копирования тестов, написанных в ходе прохождения спринта, для проверки готовности проекта к сдаче необходимо выполнить 4 действия:
-1. Создать и активировать виртуальное окружение; установить зависимости из файла `requirements.txt`;
-2. Запустить скрипт для `run_tests.sh` из корневой директории проекта:
-```sh
-bash run_tests.sh
+Отдельно по проектам:
+
+```bash
+cd ya_news && pytest
+cd ya_note && pytest
 ```
 
-**Если все проверки успешно выполнились, проект можно отправлять на ревью.**
+## Структура
+
+```
+ya_news/news/pytest_tests/   # test_routes.py, test_content.py, test_logic.py
+ya_note/notes/tests/         # test_routes.py, test_content.py, test_logic.py
+```
